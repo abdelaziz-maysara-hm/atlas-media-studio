@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AtlasMediaStudio.Core</RootNamespace>
+    <AssemblyName>AtlasMediaStudio.Core</AssemblyName>
+    <Description>Testable media logic, FFmpeg command builders, and image processing for Atlas Media Studio.</Description>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 2.1.11 is Apache-2.0. 3.x uses the Six Labors Split License, which this app does not use. -->
+    <PackageReference Include="SixLabors.ImageSharp" Version="2.1.11" />
+  </ItemGroup>
+</Project>

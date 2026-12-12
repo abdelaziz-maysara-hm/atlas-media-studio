@@ -1,0 +1,191 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:AtlasMediaStudio.Controls"
+                    xmlns:vm="clr-namespace:AtlasMediaStudio.ViewModels">
+
+    <DataTemplate DataType="{x:Type vm:VideoConvertViewModel}">
+        <controls:ToolChrome>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Container" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Containers}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Container}" />
+                <TextBlock Grid.Row="1" Text="Codec" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Codecs}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Codec}" />
+                <TextBlock Grid.Row="2" Text="H.264 bitrate (kbps)" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding VideoBitrateKbps, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="3" Text="VP9 / AV1 CRF" Style="{StaticResource FieldLabel}" />
+                <Slider Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="63" Value="{Binding Crf}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                <TextBlock Grid.Row="4" Text="Audio bitrate" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Row="4" Grid.Column="1" ItemsSource="{Binding AudioRates}" SelectedItem="{Binding AudioBitrateKbps}" />
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:VideoCompressViewModel}">
+        <controls:ToolChrome>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Target size (MB)" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Column="1" Text="{Binding TargetMegabytes, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding UseTargetSize}" />
+                <TextBlock Grid.Row="1" Text="Audio bitrate" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding AudioRates}" SelectedItem="{Binding AudioBitrateKbps}" />
+                <TextBlock Grid.Row="2" Text="VP9 CRF" Style="{StaticResource FieldLabel}" />
+                <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="63" Value="{Binding Crf}" />
+                <TextBlock Grid.Row="3" Text="Mode" Style="{StaticResource FieldLabel}" />
+                <CheckBox Grid.Row="3" Grid.Column="1" Content="Use target file size (otherwise CRF)" IsChecked="{Binding UseTargetSize}" />
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:TrimMergeViewModel}">
+        <controls:ToolChrome>
+            <Grid Visibility="{Binding ShowTrimTimes, Converter={StaticResource BoolVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Start" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Column="1" Text="{Binding StartText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="1" Text="End" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EndText, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AudioExtractViewModel}">
+        <controls:ToolChrome>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <TextBlock Text="Format" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Formats}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Format}" />
+                <TextBlock Grid.Row="1" Text="Bitrate (kbps)" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Bitrates}" SelectedItem="{Binding Bitrate}" IsEnabled="{Binding BitrateEnabled}" />
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AudioConvertViewModel}">
+        <controls:ToolChrome>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <TextBlock Text="Format" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Formats}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Format}" />
+                <TextBlock Grid.Row="1" Text="Bitrate (kbps)" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Bitrates}" SelectedItem="{Binding Bitrate}" IsEnabled="{Binding BitrateEnabled}" />
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:GifViewModel}">
+        <controls:ToolChrome>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Start (optional)" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Column="1" Text="{Binding StartText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="1" Text="End (optional)" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EndText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="2" Text="FPS" Style="{StaticResource FieldLabel}" />
+                <Slider Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="30" Value="{Binding Fps}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                <TextBlock Grid.Row="3" Text="Width (px)" Style="{StaticResource FieldLabel}" />
+                <Slider Grid.Row="3" Grid.Column="1" Minimum="16" Maximum="1280" Value="{Binding Width}" TickFrequency="16" IsSnapToTickEnabled="True" />
+                <TextBlock Grid.Row="4" Text="Loop" Style="{StaticResource FieldLabel}" />
+                <CheckBox Grid.Row="4" Grid.Column="1" Content="Loop forever" IsChecked="{Binding Loop}" />
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ImageConvertViewModel}">
+        <controls:ToolChrome>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <TextBlock Text="Format" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Formats}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Format}" />
+                <TextBlock Grid.Row="1" Text="Quality" Style="{StaticResource FieldLabel}" />
+                <Slider Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="100" Value="{Binding Quality}" TickFrequency="1" IsSnapToTickEnabled="True" />
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ImageCompressViewModel}">
+        <controls:ToolChrome>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Format" Style="{StaticResource FieldLabel}" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Formats}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Format}" />
+                <TextBlock Grid.Row="1" Text="Quality" Style="{StaticResource FieldLabel}" />
+                <Slider Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="100" Value="{Binding Quality}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                <TextBlock Grid.Row="2" Text="Max width" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding MaxWidth, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="3" Text="Max height" Style="{StaticResource FieldLabel}" />
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding MaxHeight, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="4" Text="Target KB" Style="{StaticResource FieldLabel}" />
+                <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+                    <CheckBox Content="Aim for" IsChecked="{Binding UseTarget}" VerticalAlignment="Center" />
+                    <TextBox Width="90" Margin="8,0,0,10" Text="{Binding TargetKilobytes, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding UseTarget}" />
+                </StackPanel>
+            </Grid>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SubtitleViewModel}">
+        <controls:ToolChrome>
+            <StackPanel>
+                <Grid Visibility="{Binding ShowBurnOptions, Converter={StaticResource BoolVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock Text="Subtitle file" Style="{StaticResource FieldLabel}" />
+                    <DockPanel Grid.Column="1">
+                        <Button DockPanel.Dock="Right" Content="Browse" Style="{StaticResource SecondaryButton}" Command="{Binding BrowseSubtitleCommand}" />
+                        <TextBox Text="{Binding SubtitlePath, UpdateSourceTrigger=PropertyChanged}" />
+                    </DockPanel>
+                    <TextBlock Grid.Row="1" Text="Font size" Style="{StaticResource FieldLabel}" />
+                    <Slider Grid.Row="1" Grid.Column="1" Minimum="8" Maximum="72" Value="{Binding FontSize}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                </Grid>
+                <Grid Visibility="{Binding ShowBurnOptions, Converter={StaticResource InverseBoolVis}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="Track number" Style="{StaticResource FieldLabel}" />
+                    <TextBox Grid.Column="1" Text="{Binding TrackNumber, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+            </StackPanel>
+        </controls:ToolChrome>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:MediaInfoViewModel}">
+        <controls:ToolChrome>
+            <TextBox Text="{Binding Report, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180"
+                     FontFamily="Cascadia Mono, Consolas, Courier New" VerticalScrollBarVisibility="Auto" />
+        </controls:ToolChrome>
+    </DataTemplate>
+</ResourceDictionary>
