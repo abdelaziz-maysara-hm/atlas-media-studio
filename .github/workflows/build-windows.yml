@@ -1,0 +1,77 @@
+name: Build Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install FFmpeg
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            foreach ($dir in @("C:\ProgramData\chocolatey\bin", "C:\ffmpeg\bin")) {
+              if (Test-Path (Join-Path $dir "ffmpeg.exe")) {
+                Add-Content -Path $env:GITHUB_PATH -Value $dir
+              }
+            }
+          }
+
+      - name: Show FFmpeg version
+        run: ffmpeg -version
+
+      - name: Restore
+        run: dotnet restore AtlasMediaStudio.slnx
+
+      - name: Build
+        run: dotnet build AtlasMediaStudio.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test AtlasMediaStudio.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Publish single-file Windows x64
+        run: >
+          dotnet publish src/AtlasMediaStudio.App/AtlasMediaStudio.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          -p:DebugSymbols=false
+          -o ${{ github.workspace }}\publish
+
+      - name: Verify published executable
+        shell: pwsh
+        run: |
+          $exe = Join-Path "${{ github.workspace }}" "publish\AtlasMediaStudio.exe"
+          if (-not (Test-Path $exe)) { throw "AtlasMediaStudio.exe was not published" }
+          foreach ($arg in @("--version", "--self-test")) {
+            $proc = Start-Process -FilePath $exe -ArgumentList $arg -Wait -PassThru -NoNewWindow
+            if ($proc.ExitCode -ne 0) { throw "$arg failed with exit code $($proc.ExitCode)" }
+          }
+
+      - name: Upload AtlasMediaStudio-win-x64
+        uses: actions/upload-artifact@v4
+        with:
+          name: AtlasMediaStudio-win-x64
+          path: publish/AtlasMediaStudio.exe
+          if-no-files-found: error

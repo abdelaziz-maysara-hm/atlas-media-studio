@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AtlasMediaStudio.App/AtlasMediaStudio.App.csproj" />
+    <Project Path="src/AtlasMediaStudio.Core/AtlasMediaStudio.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AtlasMediaStudio.Tests/AtlasMediaStudio.Tests.csproj" />
+  </Folder>
+</Solution>
