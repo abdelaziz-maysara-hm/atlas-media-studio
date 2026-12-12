@@ -1,4 +1,3 @@
-using System.IO;
 using System.Runtime.InteropServices;
 using AtlasMediaStudio.Core;
 using AtlasMediaStudio.Core.SelfTest;
@@ -12,13 +11,13 @@ public static class Program
     {
         if (!Cli.IsHeadless(args))
         {
+            ConsoleWindow.Hide();
             var app = new App();
             app.InitializeComponent();
             app.Run();
             return 0;
         }
 
-        ConsoleAttach.TryAttach();
         return Cli.Run(args);
     }
 }
@@ -53,32 +52,27 @@ internal static class Cli
         names.Any(name => string.Equals(value, name, StringComparison.OrdinalIgnoreCase));
 }
 
-internal static class ConsoleAttach
+internal static class ConsoleWindow
 {
-    private const int AttachParentProcess = -1;
+    private const int SwHide = 0;
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool AttachConsole(int processId);
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetConsoleWindow();
 
-    public static void TryAttach()
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr window, int command);
+
+    public static void Hide()
     {
         if (!OperatingSystem.IsWindows())
         {
             return;
         }
 
-        try
+        var window = GetConsoleWindow();
+        if (window != IntPtr.Zero)
         {
-            if (!AttachConsole(AttachParentProcess))
-            {
-                return;
-            }
-
-            Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
-            Console.SetError(new StreamWriter(Console.OpenStandardError()) { AutoFlush = true });
-        }
-        catch (IOException)
-        {
+            ShowWindow(window, SwHide);
         }
     }
 }
